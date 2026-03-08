@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOLA Trip Planner 🎷</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0b1f22;
+    --bg2:       #0f2a2e;
+    --card:      #1a3c42;
+    --border:    #2a5560;
+    --coral:     #ff6b4a;
+    --orange:    #ff9230;
+    --teal:      #2dd4bf;
+    --teal-dim:  #1fa896;
+    --white:     #ffffff;
+    --off-white: #e8f4f6;
+    --muted:     #8bbdc4;
+  }
+
+  html { background: #0b1f22; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(160deg, #0f2a2e 0%, #0b1f22 60%, #122028 100%);
+    border-bottom: 3px solid var(--coral);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, rgba(255,107,74,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(45,212,191,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    color: var(--teal);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+    position: relative;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.8rem, 9vw, 5.5rem);
+    font-weight: 900;
+    line-height: 0.88;
+    color: var(--white);
+    position: relative;
+  }
+  h1 em { color: var(--coral); font-style: italic; }
+  .header-sub {
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    position: relative;
+  }
+  .header-sub span { color: var(--orange); }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 0.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 0.9rem 1.2rem;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--off-white); }
+  .tab-btn.active { color: var(--coral); border-bottom-color: var(--coral); }
+
+  /* ── LAYOUT ── */
+  main { padding: 2rem 1.5rem; max-width: 860px; margin: 0 auto; background: var(--bg); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeUp 0.25s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--coral);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--coral);
+  }
+
+  .section-divider {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin: 2rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.3rem;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .card:hover { border-color: var(--teal-dim); background: #1e424a; }
+
+  /* ── GROCERIES ── */
+  .person-group { margin-bottom: 2rem; }
+  .person-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .person-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .item-name { font-weight: 600; font-size: 0.95rem; color: var(--white); line-height: 1.4; }
+  .item-sub { font-size: 0.82rem; color: var(--teal); margin-top: 0.3rem; }
+  .item-notes { font-size: 0.82rem; color: var(--off-white); margin-top: 0.35rem; line-height: 1.5; font-style: italic; }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .badge-ok { background: rgba(45,212,191,0.15); color: #5de8d8; border: 1px solid rgba(45,212,191,0.3); }
+  .badge-no { background: rgba(255,107,74,0.15); color: #ff9176; border: 1px solid rgba(255,107,74,0.3); }
+
+
+  /* ── CHECKLIST ── */
+  .card { cursor: pointer; }
+  .card.checked { opacity: 0.5; }
+  .card.checked .item-name { text-decoration: line-through; }
+  .check-row { display: flex; align-items: flex-start; gap: 0.75rem; }
+  .check-box {
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.15rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    background: transparent;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card.checked .check-box {
+    background: var(--teal-dim);
+    border-color: var(--teal-dim);
+  }
+  .card.checked .check-box::after {
+    content: "✓";
+    font-size: 0.7rem;
+    color: var(--bg);
+    font-weight: 700;
+  }
+  .check-content { flex: 1; }
+  /* ── RESTAURANTS ── */
+  .place-name { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 700; color: var(--white); margin-bottom: 0.25rem; }
+  .place-desc { font-size: 0.88rem; color: var(--off-white); margin-bottom: 0.5rem; line-height: 1.5; }
+  .place-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.4rem; }
+  .rez-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .rez-needed { background: rgba(255,146,48,0.18); color: #ffb266; border: 1px solid rgba(255,146,48,0.35); }
+  .rez-free   { background: rgba(45,212,191,0.12); color: #5de8d8; border: 1px solid rgba(45,212,191,0.3); }
+  .place-link { font-size: 0.78rem; color: var(--teal); text-decoration: none; }
+  .place-link:hover { text-decoration: underline; }
+  .place-note { font-size: 0.8rem; color: var(--off-white); font-style: italic; }
+  .interested { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; }
+
+  /* ── TRAVEL ── */
+  .travel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.3rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    transition: border-color 0.2s;
+  }
+  .travel-card:hover { border-color: var(--teal-dim); }
+  .traveler-name { font-weight: 600; font-size: 1rem; color: var(--white); }
+  .flight-info { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--muted); margin-top: 0.25rem; }
+  .time-block { text-align: right; flex-shrink: 0; }
+  .time-label { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .time-val { font-size: 1rem; font-weight: 600; color: var(--orange); }
+
+  /* ── ITINERARY ── */
+  .day-block { margin-bottom: 2.5rem; }
+  .day-header {
+    font-family: 'Fraunces', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--coral);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .day-header::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .period-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin: 1rem 0 0.5rem;
+  }
+  .event-item {
+    font-size: 0.88rem;
+    color: var(--off-white);
+    padding: 0.55rem 0.9rem;
+    border-left: 2px solid var(--coral);
+    background: var(--card);
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 0.35rem;
+    line-height: 1.5;
+  }
+
+  /* ── TIPS ── */
+  .tip-item {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--off-white);
+    line-height: 1.6;
+    transition: border-color 0.2s;
+  }
+  .tip-item:hover { border-color: var(--teal-dim); }
+  .tip-icon { font-size: 1rem; flex-shrink: 0; padding-top: 1px; }
+  .tip-item strong { color: var(--white); }
+  .tip-item a { color: var(--teal); text-decoration: none; }
+  .tip-item a:hover { text-decoration: underline; }
+
+  /* ── PRONUNCIATION ── */
+  .pronun-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  @media(max-width: 480px) { .pronun-grid { grid-template-columns: 1fr; } }
+  .pronun-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    transition: border-color 0.2s;
+  }
+  .pronun-item:hover { border-color: var(--teal-dim); }
+  .pronun-word { font-weight: 600; font-size: 0.95rem; color: var(--white); }
+  .pronun-how { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--teal); text-align: right; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    color: var(--border);
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">March 27 – 30, 2026</div>
+  <h1>New <em>Orleans</em></h1>
+  <div class="header-sub">Laissez les bons temps rouler<br><span>Let the good times roll</span></div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="showTab('groceries', this)">🛒 Groceries</button>
+  <button class="tab-btn" onclick="showTab('restaurants', this)">🍽 Eats & Excursions</button>
+  <button class="tab-btn" onclick="showTab('travel', this)">✈️ Travel</button>
+  <button class="tab-btn" onclick="showTab('itinerary', this)">📅 Itinerary</button>
+  <button class="tab-btn" onclick="showTab('tips', this)">💡 Tips</button>
+  <button class="tab-btn" onclick="showTab('pronunciation', this)">🗣 Pronunciation</button>
+</nav>
+
+<main>
+
+  <!-- GROCERIES -->
+  <div class="tab-content active" id="tab-groceries">
+    <div class="section-title">Grocery List</div>
+
+    <div class="person-group">
+      <div class="person-label">Lyndsay</div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content"><div class="item-name">2 × 12 oz ground coffee — Starbucks Sumatra</div>
+        <div class="item-sub">Sub OK → Any other Starbucks dark roast (ground)</div>
+        <div class="badges"><span class="badge badge-ok">Sub OK</span></div>
+        <div class="item-notes">Happy to share with other coffee drinkers — lmk and I can put in for a larger amount</div></div>
+      </div></div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content"><div class="item-name">½ gallon (64 oz) half and half — store brand</div>
+        <div class="item-sub">Sub OK → 1 pint heavy cream OR ½ gal whole milk</div>
+        <div class="badges"><span class="badge badge-ok">Sub OK</span></div>
+        <div class="item-notes">Happy to share for coffee, White Russians, etc.</div></div>
+      </div></div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content"><div class="item-name">Small quantity of white/cane sugar (for coffee)</div>
+        <div class="badges"><span class="badge badge-no">No Sub</span></div>
+        <div class="item-notes">Happy to share</div></div>
+      </div></div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content"><div class="item-name">750 mL Bulleit Bourbon</div>
+        <div class="item-sub">Sub OK → Buffalo Trace or Maker's Mark (similar price)</div>
+        <div class="badges"><span class="badge badge-ok">Sub OK</span></div>
+        <div class="item-notes">Happy to share if others like bourbon — no mixers though</div></div>
+      </div></div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content"><div class="item-name">12 Hubig's Pies — assorted flavors (2 of each, lemon priority)</div>
+        <div class="badges"><span class="badge badge-no">No Sub — there are no substitutes</span></div>
+        <div class="item-notes">Getting some to share 🥧</div></div>
+      </div></div>
+    </div>
+
+    <div class="person-group">
+      <div class="person-label">Natasha</div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content"><div class="item-name">OJ — Simply Orange, no pulp</div>
+        <div class="item-sub">Sub OK → Not Tropicana</div>
+        <div class="badges"><span class="badge badge-ok">Sub OK</span></div>
+        <div class="item-notes">For the house</div></div>
+      </div></div>
+    </div>
+
+    <div class="person-group">
+      <div class="person-label">RZA</div>
+      <div class="card" style="opacity:0.5;">
+        <div class="item-name" style="font-style:italic;font-weight:400;">No items listed yet</div>
+      </div>
+    </div>
+
+    <div class="person-group">
+      <div class="person-label">Katherine</div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content">
+          <div class="item-name">Chobani Less Sugar Greek Vanilla Cinnamon Yogurt</div>
+          <div class="item-sub">Sub OK → 3 small Siggi's vanilla</div>
+          <div class="badges"><span class="badge badge-ok">Sub OK</span></div>
+          <div class="item-notes">Happy to share any vanilla greek yogurt — it's my breakfast of choice</div>
+        </div></div>
+      </div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content">
+          <div class="item-name">Fruit & veggies — grapes, blueberries, strawberries, bananas, Honeycrisp apples, cuties, carrots, broccoli, peppers</div>
+          <div class="badges"><span class="badge badge-no">No sub on Honeycrisp apples</span></div>
+          <div class="item-notes">I just like having things to graze on so I make good decisions. Plus, I ALWAYS put snacks in my bag</div>
+        </div></div>
+      </div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content">
+          <div class="item-name">Coffee (lighter roast preferred, but fine with darker)</div>
+          <div class="item-notes">One cup in the morning with milk/cream — can share with Lyndsay's darker roast too</div>
+        </div></div>
+      </div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content">
+          <div class="item-name">Whole milk</div>
+          <div class="item-notes">I will drink this like a toddler. LOVE milk 🥛</div>
+        </div></div>
+      </div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content">
+          <div class="item-name">Sparkling water — Waterloo</div>
+          <div class="item-sub">Sub OK → LaCroix, Perrier, Topo Chico</div>
+          <div class="badges"><span class="badge badge-ok">Sub OK</span></div>
+          <div class="item-notes">Great to mix with vodka too — not needed if no one else likes sparkling water</div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="person-group">
+      <div class="person-label">Molly</div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content">
+          <div class="item-name">Dr. Pepper 🫣</div>
+          <div class="item-sub">Sub OK → Coke or Cherry Coke</div>
+          <div class="badges"><span class="badge badge-ok">Sub OK</span></div>
+          <div class="item-notes">Happy to share sodas — I generally need an emotional support soda of some kind</div>
+        </div></div>
+      </div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content">
+          <div class="item-name">Meat & cheese — pepperoni, salami, sliced havarti, etc. (precut tray?)</div>
+          <div class="badges"><span class="badge badge-ok">Sub OK</span></div>
+        </div></div>
+      </div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content">
+          <div class="item-name">Crackers — oyster crackers, variety crackers, pita crisps, or pretzel chips</div>
+          <div class="badges"><span class="badge badge-ok">Sub OK</span></div>
+        </div></div>
+      </div>
+      <div class="card" onclick="toggleCheck(this)">
+        <div class="check-row"><div class="check-box"></div><div class="check-content">
+          <div class="item-name">Hummus — only if others will snack on it too!</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESTAURANTS & EXCURSIONS -->
+  <div class="tab-content" id="tab-restaurants">
+    <div class="section-title">Eats & Excursions</div>
+
+    <div class="section-divider">Restaurants</div>
+
+    <div class="card">
+      <div class="place-name">Brennan's</div>
+      <div class="place-desc">Old school favorite on many lists — great for apps & drinks</div>
+      <div class="place-row">
+        <span class="rez-tag rez-needed">Reservation Recommended</span>
+        <a class="place-link" href="https://www.brennansneworleans.com/" target="_blank">brennansneworleans.com ↗</a>
+      </div>
+      <div class="place-note" style="margin-top:0.4rem;">See dress code — not fancy but not super casual</div>
+      <div class="interested">Interested: Lauren</div>
+    </div>
+
+    <div class="card">
+      <div class="place-name">Cafe Du Monde</div>
+      <div class="place-desc">French Quarter favorite — famous for beignets. Cash only!</div>
+      <div class="interested">Interested: Lauren</div>
+    </div>
+
+    <div class="section-divider">Excursions</div>
+
+    <div class="card">
+      <div class="place-name">Audubon Insectarium</div>
+      <div class="place-row">
+        <span class="rez-tag rez-needed">Reservation Preferred</span>
+        <a class="place-link" href="https://audubonnatureinstitute.org/insectarium" target="_blank">audubonnatureinstitute.org ↗</a>
+      </div>
+      <div class="place-note" style="margin-top:0.4rem;">Combo ticket with aquarium is $55</div>
+      <div class="interested">Interested: Lauren</div>
+    </div>
+
+    <div class="card">
+      <div class="place-name">Congo Square Rhythms Festival</div>
+      <div class="place-row">
+        <span class="rez-tag rez-free">Free · No Reservation</span>
+        <a class="place-link" href="https://www.jazzandheritage.org/events/2026-congo-square-rhythms-festival/" target="_blank">jazzandheritage.org ↗</a>
+      </div>
+      <div class="interested" style="margin-top:0.4rem;">Interested: Lyndsay</div>
+    </div>
+
+    <div class="card">
+      <div class="place-name">City Park + Sculpture Garden</div>
+      <div class="place-desc">A must</div>
+      <div class="place-row">
+        <span class="rez-tag rez-free">Free · No Reservation</span>
+        <a class="place-link" href="https://neworleanscitypark.org/visit-city-park/sculpture-garden/" target="_blank">neworleanscitypark.org ↗</a>
+      </div>
+      <div class="interested" style="margin-top:0.4rem;">Interested: Lyndsay</div>
+    </div>
+
+    <div class="card">
+      <div class="place-name">St. Louis Cemetery #3</div>
+      <div class="place-desc">Right by City Park</div>
+      <div class="place-row">
+        <span class="rez-tag rez-free">Free · No Reservation</span>
+        <a class="place-link" href="https://nolacatholiccemeteries.org/st-louis-cemetery-3" target="_blank">nolacatholiccemeteries.org ↗</a>
+      </div>
+      <div class="place-note" style="margin-top:0.4rem;">Mon–Sat 8am–4:30pm · Sun 8am–4pm</div>
+      <div class="interested">Interested: Lyndsay</div>
+    </div>
+  </div>
+
+  <!-- TRAVEL -->
+  <div class="tab-content" id="tab-travel">
+    <div class="section-title">Travel Details</div>
+
+    <div class="section-divider">Arriving — March 27</div>
+    <div class="travel-card">
+      <div>
+        <div class="traveler-name">Rachael</div>
+        <div class="flight-info">Southwest · 📞 850-879-0999</div>
+      </div>
+      <div class="time-block"><div class="time-label">Arrives</div><div class="time-val">3:35 PM</div></div>
+    </div>
+    <div class="travel-card">
+      <div>
+        <div class="traveler-name">Lauren</div>
+        <div class="flight-info">Southwest WN-O486 · 📞 727-643-7182</div>
+      </div>
+      <div class="time-block"><div class="time-label">Arrives</div><div class="time-val">4:10 PM</div></div>
+    </div>
+    <div class="travel-card">
+      <div>
+        <div class="traveler-name">Natasha</div>
+        <div class="flight-info">Southwest WN2260 · 📞 720-232-4902</div>
+      </div>
+      <div class="time-block"><div class="time-label">Arrives</div><div class="time-val">3:25 PM</div></div>
+    </div>
+    <div class="travel-card">
+      <div>
+        <div class="traveler-name">Lyndsay</div>
+        <div class="flight-info">Southwest WN2260 · 📞 901-338-3516</div>
+      </div>
+      <div class="time-block"><div class="time-label">Arrives</div><div class="time-val">3:25 PM</div></div>
+    </div>
+
+    <div class="travel-card">
+      <div>
+        <div class="traveler-name">Katherine</div>
+        <div class="flight-info">Delta DL0409 · 📞 502-681-8589</div>
+      </div>
+      <div class="time-block"><div class="time-label">Arrives</div><div class="time-val">1:32 PM</div></div>
+    </div>
+
+    <div class="section-divider">Departing — March 29–30</div>
+    <div class="travel-card">
+      <div>
+        <div class="traveler-name">Lauren</div>
+        <div class="flight-info">Leaving March 29</div>
+      </div>
+      <div class="time-block"><div class="time-label">Departs</div><div class="time-val">9:55 PM</div></div>
+    </div>
+    <div class="travel-card">
+      <div>
+        <div class="traveler-name">Rachael, Natasha & Lyndsay</div>
+        <div class="flight-info">Leaving March 30</div>
+      </div>
+      <div class="time-block"><div class="time-label">Departs</div><div class="time-val">1:50 PM</div></div>
+    </div>
+    <div class="travel-card">
+      <div>
+        <div class="traveler-name">Katherine</div>
+        <div class="flight-info">Delta · Leaving March 30</div>
+      </div>
+      <div class="time-block"><div class="time-label">Departs</div><div class="time-val">3:41 PM</div></div>
+    </div>
+  </div>
+
+  <!-- ITINERARY -->
+  <div class="tab-content" id="tab-itinerary">
+    <div class="section-title">Possible Itinerary</div>
+
+    <div class="day-block">
+      <div class="day-header">Friday, March 27</div>
+      <div class="period-label">🌙 Night Time Escapades</div>
+      <div class="event-item">Noshing in at the Revelry as folks arrive</div>
+      <div class="event-item">New Orleans High Society (live jazz & burlesque) · 8–9:30pm · $28</div>
+      <div class="event-item">Vibin' on Frenchman Street: Spotted Cat · DBA · Snug Harbor · Cafe Negril · Bacchanal · Blue Nile (Kermit Ruffins 10pm · $20) · Vaughn's</div>
+    </div>
+
+    <div class="day-block">
+      <div class="day-header">Saturday, March 28</div>
+      <div class="period-label">☀️ Day Time Delights</div>
+      <div class="event-item">All things French Quarter</div>
+      <div class="event-item">Jackson Square: Cafe du Monde · Moonwalk (river walk) · St. Louis Cathedral — free</div>
+      <div class="event-item">French Market — free</div>
+      <div class="event-item">Congo Square Rhythms Festival — free</div>
+      <div class="event-item">Royal Street window shopping — free</div>
+      <div class="event-item">Iconic bars: Lafitte's · Carousel Bar · Old Absinthe House · Pat O'Brien's · Erin Rose</div>
+      <div class="event-item">Backstreet Cultural Museum · 10am–4pm · $25</div>
+      <div class="period-label">🌙 Night Time Escapades</div>
+      <div class="event-item">Early show option 1 (6pm): Kermit Ruffins at Mother In Law Lounge — free to $20</div>
+      <div class="event-item">Early show option 2 (6:30pm): Zigaboo Modeliste Funk Revue — Congo Square — free</div>
+      <div class="event-item">Early show option 3 (7pm): NOLA Funk Fest Lineup Reveal — Tipitina's — $40</div>
+      <div class="event-item">Late show (10pm): Pocket Chocolate (NOLA funk & soul) — Maple Leaf — $17</div>
+    </div>
+
+    <div class="day-block">
+      <div class="day-header">Sunday, March 29</div>
+      <div class="period-label">☀️ Day Time Delights</div>
+      <div class="event-item">Drag brunch — 10am · Country Club · $25 — ⚠️ reserve ASAP!</div>
+      <div class="event-item">City Park fun times via streetcars</div>
+      <div class="event-item">City Park stroll + Sculpture Garden · 10am–6pm — free</div>
+      <div class="event-item">St. Louis Cemetery No. 3 · 8am–4pm — free</div>
+      <div class="event-item">NOLA Museum of Art · 10am–5pm · $23</div>
+      <div class="period-label">🌙 Night Time Escapades</div>
+      <div class="event-item">Early show (4:45pm): Cha Wa — Congo Square — free</div>
+      <div class="event-item">Early show option 1 (5 / 6:15 / 7:30 / 8:45pm): Preservation Hall · $29 standing · $44 seated</div>
+      <div class="event-item">Early show option 2 (6:15pm): Big Sam's Funky Nation — Congo Square — free</div>
+      <div class="event-item">Late show (10:30pm): Hot 8 Brass Band at the Howlin' Wolf · $25</div>
+      <div class="event-item" style="color:var(--muted);font-style:italic;">✈️ Lauren departs 9:55pm</div>
+    </div>
+
+    <div class="day-block">
+      <div class="day-header">Monday, March 30</div>
+      <div class="period-label">☀️ Day Time Delights</div>
+      <div class="event-item">Magazine Street brunch: Birdy's · Vintage · Surrey's · etc.</div>
+      <div class="period-label">✈️ Departures</div>
+      <div class="event-item">Rachael, Natasha & Lyndsay depart at 1:50 PM</div>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="tab-content" id="tab-tips">
+    <div class="section-title">Local Tips</div>
+    <div class="tip-item"><span class="tip-icon">🏠</span><div><strong>Lodging:</strong> The Revelry · 1426 Baronne St, New Orleans, LA 70113</div></div>
+    <div class="tip-item"><span class="tip-icon">🚌</span><div>Get the <strong>Le Pass app</strong> for inexpensive public transit (streetcars, etc.) — $8 for a 3-day pass. <a href="https://apps.apple.com/us/app/rta-le-pass/id1628335040" target="_blank">App Store ↗</a></div></div>
+    <div class="tip-item"><span class="tip-icon">👟</span><div>Comfortable closed-toe shoes for the win! LOTS of walking, and <strong>street gravy is real</strong>.</div></div>
+    <div class="tip-item"><span class="tip-icon">🚫</span><div>Don't get hustled — 4 big ones: shoe hustle, bead hustle, hat hustle, Monk hustle. Don't engage; say you live here.</div></div>
+    <div class="tip-item"><span class="tip-icon">🥤</span><div>You don't have to finish your drink before leaving — welcome to the Land of the <strong>Go Cup</strong>. Ask the bartender. Never take glass on the street.</div></div>
+    <div class="tip-item"><span class="tip-icon">📿</span><div>It's bad luck to pick up beads off the ground — they lose their mojo when they hit the ground, plus street gravy strikes again.</div></div>
+    <div class="tip-item"><span class="tip-icon">👜</span><div>Don't keep stuff in your back pocket. Pick pocketing is common in large cities and NOLA is no exception.</div></div>
+    <div class="tip-item"><span class="tip-icon">💸</span><div>Tip street performers, especially if you stop and take a picture or video. Bring small bills and avoid the FQ ATM tourist tax.</div></div>
+    <div class="tip-item"><span class="tip-icon">🌙</span><div>Don't cross Rampart at night. No need to go to Treme at night unless you have a specific destination. Fine during the day.</div></div>
+    <div class="tip-item"><span class="tip-icon">🥖</span><div>Order your po-boy <strong>dressed</strong> (lettuce, tomato, pickles, mayo) — otherwise it may be dry and disappointing.</div></div>
+    <div class="tip-item"><span class="tip-icon">👋</span><div><strong>"Where y'at"</strong> — a greeting, not a question of physical location. Response: "Fine," "Not bad," etc.</div></div>
+    <div class="tip-item"><span class="tip-icon">💵</span><div><strong>Cash is still king</strong> in NOLA — plenty of places are cash only (Cafe du Monde, Lafitte's, etc.)</div></div>
+    <div class="tip-item"><span class="tip-icon">🚗</span><div>Verify the license plate for rideshares. Fake drivers abound.</div></div>
+    <div class="tip-item"><span class="tip-icon">🍹</span><div>Keep your hand over the top of your drink in crowded bars and don't set it down.</div></div>
+    <div class="tip-item"><span class="tip-icon">🧭</span><div>Directions: riverside, lakeside, upriver/Uptown, downriver/Downtown. On Canal St facing the water — behind you is Lakeside, right is Uptown, left is Downtown.</div></div>
+    <div class="tip-item"><span class="tip-icon">🗺</span><div>Street names change from FQ to CBD at Canal St — Bourbon/Carondelet, Dauphine/Baronne, Royal/St. Charles, etc.</div></div>
+    <div class="tip-item"><span class="tip-icon">🤍</span><div>Don't wear black/dark colors to Cafe du Monde — powdered sugar gets <em>everywhere</em>.</div></div>
+  </div>
+
+  <!-- PRONUNCIATION -->
+  <div class="tab-content" id="tab-pronunciation">
+    <div class="section-title">Pronunciation Guide</div>
+
+    <div class="section-divider">Street Names & Locations</div>
+    <div class="pronun-grid">
+      <div class="pronun-item"><span class="pronun-word">Tchoupitoulas</span><span class="pronun-how">CHOP-ah-too-lus</span></div>
+      <div class="pronun-item"><span class="pronun-word">Burgundy</span><span class="pronun-how">Bur-GUN-dee</span></div>
+      <div class="pronun-item"><span class="pronun-word">Chartres</span><span class="pronun-how">CHAR-ters</span></div>
+      <div class="pronun-item"><span class="pronun-word">Conti</span><span class="pronun-how">CON-tye (rhymes w/ pie)</span></div>
+      <div class="pronun-item"><span class="pronun-word">Esplanade</span><span class="pronun-how">ES-pluh-naid</span></div>
+      <div class="pronun-item"><span class="pronun-word">Calliope</span><span class="pronun-how">KAL-ee-ope</span></div>
+      <div class="pronun-item"><span class="pronun-word">Milan</span><span class="pronun-how">MY-lan</span></div>
+      <div class="pronun-item"><span class="pronun-word">Carondelet</span><span class="pronun-how">Cah-RON-de-let</span></div>
+      <div class="pronun-item"><span class="pronun-word">Loyola</span><span class="pronun-how">Lie-OLA</span></div>
+      <div class="pronun-item"><span class="pronun-word">Melpomene</span><span class="pronun-how">MEL-puh-meen</span></div>
+      <div class="pronun-item"><span class="pronun-word">Terpsichore</span><span class="pronun-how">TERP-sick-or</span></div>
+      <div class="pronun-item"><span class="pronun-word">Feret</span><span class="pronun-how">Fer-ET</span></div>
+      <div class="pronun-item"><span class="pronun-word">Marigny</span><span class="pronun-how">MARE-in-nee</span></div>
+      <div class="pronun-item"><span class="pronun-word">Metairie</span><span class="pronun-how">MET-er-ee or MET-tree</span></div>
+      <div class="pronun-item"><span class="pronun-word">Tremé</span><span class="pronun-how">Truh-MAY</span></div>
+    </div>
+
+    <div class="section-divider">Other Essentials</div>
+    <div class="pronun-grid">
+      <div class="pronun-item"><span class="pronun-word">New Orleans</span><span class="pronun-how">New OR-lins</span></div>
+      <div class="pronun-item"><span class="pronun-word">Vieux Carré</span><span class="pronun-how">Voo CAR-ray (French Quarter)</span></div>
+      <div class="pronun-item"><span class="pronun-word">Pralines</span><span class="pronun-how">PRAW-lines</span></div>
+      <div class="pronun-item"><span class="pronun-word">Pecan</span><span class="pronun-how">Puh-KAHN</span></div>
+      <div class="pronun-item"><span class="pronun-word">Boudin</span><span class="pronun-how">BOO-dan</span></div>
+      <div class="pronun-item"><span class="pronun-word">Étouffée</span><span class="pronun-how">AY-too-fay</span></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>NOLA Trip · March 27–30, 2026 · Laissez les bons temps rouler 🎷</footer>
+
+<script>
+  function toggleCheck(card) {
+    card.classList.toggle('checked');
+  }
+  function showTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
